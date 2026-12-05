@@ -1,257 +1,164 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
 import LiquidGlass from "liquid-glass-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import {
-  Activity, ArrowDown, ArrowUpRight, BarChart3, Check, ChevronDown,
-  Command, Gauge, Globe2, Layers3, Menu, ShieldCheck, Sparkles, X
-} from "lucide-react";
-import SignalField from "./scene/SignalField.jsx";
+import { ArrowDown, ArrowUpRight, Check, Menu, X } from "lucide-react";
+import ImmersiveWorld from "./scene/ImmersiveWorld.jsx";
 
 gsap.registerPlugin(ScrollTrigger);
+
 const SITE = "https://quantcore.live";
 const LOGO = "https://quantcore.live/static/qc-logo-lite.svg";
 
-const engines = [
-  ["CSI", "Currency Strength Index", "Ranks currency strength and momentum shifts across timeframes.", "Market structure"],
-  ["COT", "COT Positioning Engine", "Tracks institutional positioning extremes and potential inflection risk.", "Positioning"],
-  ["MAC", "Global Macro Analysis", "Maps macro regime and policy drift into directional context.", "Macro"],
-  ["ZON", "Zone Detection", "Identifies supply and demand bases with reaction-quality context.", "Structure"],
-  ["DIV", "Divergence Tracker", "Flags disagreement between internal momentum and price.", "Structure"],
-  ["SEA", "Seasonality Engine", "Maps recurring seasonal tendencies and cycle-based pressure windows.", "Market structure"],
-  ["TRM", "Trend & Momentum", "Scores trend persistence and impulse quality across horizons.", "Structure"],
-  ["REG", "Market Regime Classifier", "Labels market state to calibrate expectations, pacing and risk posture.", "Macro"],
-  ["LQH", "Liquidity Sweep Detector", "Highlights liquidity runs and potential reversals around key pools.", "Structure"],
-  ["ACE", "Acceleration Confirmation", "Confirms acceleration phases and frames runner management.", "Structure"],
-  ["PUL", "Pulse Momentum", "Ranks pairs by directional urgency and follow-through quality.", "Market structure"],
-  ["BTA", "Best Trade Analyzer", "Synthesizes multi-engine confluence into research candidates.", "Research"],
-  ["SQE", "Signal Quality Engine", "Grades signal integrity by alignment, timing and clarity.", "Research"],
-  ["CSE", "Currency Scoring Engine", "Aggregates cross-factor currency scores for bias and readiness.", "Market structure"],
-  ["CRL", "Correlation Guard", "Surfaces correlated exposure and portfolio-level concentration.", "Risk"]
+const chapters = [
+  { number:"01", code:"THE SIGNAL FIELD", title:"The market is a system.", accent:"See the structure.", body:"A different way to explore foreign-exchange research. Move through the forces behind the market, from macro conditions to relative strength, positioning and risk.", coordinates:"FIELD / 00.01", metric:"CONTEXT BEFORE CONVICTION", action:"Begin the journey", align:"left" },
+  { number:"02", code:"MACRO REGIME", title:"Read the environment.", accent:"Before the move.", body:"Policy divergence, economic pressure and risk sentiment shape the backdrop. Establish the regime before narrowing your focus to a pair.", coordinates:"MACRO / 01.04", metric:"RISK-ON · RISK-OFF · TRANSITION", action:"Explore the framework", align:"right" },
+  { number:"03", code:"RELATIVE STRENGTH", title:"Find the imbalance.", accent:"Compare the field.", body:"Currencies do not move in isolation. Relative strength helps surface where momentum is separating across the wider currency universe.", coordinates:"STRENGTH / 02.08", metric:"RELATIVE PERFORMANCE", action:"Explore currency strength", align:"left" },
+  { number:"04", code:"POSITIONING & STRUCTURE", title:"Look beneath price.", accent:"Understand the pressure.", body:"Positioning, liquidity, zones and divergence add a deeper layer of context to the chart. Research the conditions around a move, not only its shape.", coordinates:"POSITION / 03.12", metric:"POSITIONING · STRUCTURE · TIMING", action:"Explore COT research", align:"right" },
+  { number:"05", code:"THE ENGINE NETWORK", title:"Fifteen engines.", accent:"One connected framework.", body:"Focused analytical engines cover macro, positioning, structure, momentum and risk. Each lens has a defined role inside the research process.", coordinates:"ENGINE NETWORK / 04.15", metric:"15 SPECIALIZED ENGINES", action:"Explore the engines", align:"left" },
+  { number:"06", code:"QUANTCORE WORKSPACE", title:"Research with intent.", accent:"Keep control.", body:"Bring the layers together in a disciplined workflow. QuantCore provides research and tools. You remain responsible for every decision and every execution.", coordinates:"WORKSPACE / 05.01", metric:"INTELLIGENCE, NOT EXECUTION", action:"Open QuantCore", align:"center" }
 ];
 
 const lenses = {
-  macro: {
-    label: "Macro regime", code: "MAC / REG / COT", title: "Start with the environment.",
-    copy: "Understand whether the broader backdrop is risk-on, risk-off or transitional before forming a directional view.",
-    items: ["Policy divergence", "Risk-regime context", "Economic-event awareness"]
-  },
-  strength: {
-    label: "Relative strength", code: "CSI / PUL / CSE", title: "Find the imbalance.",
-    copy: "Compare currencies as a system. Relative performance helps reveal where strength and weakness are separating.",
-    items: ["Currency strength", "Cross-pair comparison", "Momentum shifts"]
-  },
-  structure: {
-    label: "Market structure", code: "ZON / DIV / LQH / CRL", title: "Refine the context.",
-    copy: "Bring positioning, technical structure and risk into the same research workflow before a plan is considered.",
-    items: ["Multi-timeframe context", "Liquidity and divergence", "Risk and correlation checks"]
-  }
+  Macro:{code:"MAC / REG / COT",title:"Macro regime",description:"Classify the broader environment before forming a directional view.",rows:[["Policy divergence","CONTEXT"],["Risk regime","CLASSIFICATION"],["Event awareness","MONITORING"]]},
+  Strength:{code:"CSI / PUL / CSE",title:"Relative strength",description:"Compare currency performance and momentum across the wider market.",rows:[["Currency ranking","RELATIVE"],["Momentum shift","CHANGE"],["Cross-pair view","COMPARISON"]]},
+  Positioning:{code:"COT / LQH / DIV",title:"Positioning & structure",description:"Review positioning, liquidity and price structure as connected context.",rows:[["COT positioning","POSITION"],["Liquidity context","STRUCTURE"],["Divergence","CONFIRMATION"]]},
+  Risk:{code:"CRL / RSK",title:"Risk framework",description:"Keep exposure, invalidation and correlation in view before a plan is considered.",rows:[["Position sizing","EXPOSURE"],["Correlation","CONCENTRATION"],["Invalidation","DISCIPLINE"]]}
 };
 
-const faqs = [
-  ["Does QuantCore execute trades?", "No. QuantCore provides analytical research and educational tools. It does not execute trades for members or provide personalized financial advice."],
-  ["Is QuantCore a signals service?", "QuantCore is built around research and structured analysis, not blind entry alerts. Its framework brings macro context, relative strength, positioning and multi-timeframe structure into one workflow."],
-  ["What markets does the platform cover?", "The public platform focuses on foreign-exchange research and related market context, with major currency pairs and XAU/USD represented across its tools."],
-  ["Can I use QuantCore without changing my broker?", "QuantCore is a research layer. You remain in control of your broker, execution decisions and risk management."],
-  ["Where can I see membership options?", "Current membership details and availability are maintained on the official QuantCore pricing page."]
+const engines = [
+  ["CSI","Currency Strength Index"],["COT","COT Positioning Engine"],["MAC","Global Macro Analysis"],
+  ["ZON","Zone Detection"],["DIV","Divergence Tracker"],["SEA","Seasonality Engine"],
+  ["TRM","Trend & Momentum"],["REG","Market Regime Classifier"],["LQH","Liquidity Sweep Detector"],
+  ["ACE","Acceleration Confirmation"],["PUL","Pulse Momentum"],["BTA","Best Trade Analyzer"],
+  ["SQE","Signal Quality Engine"],["CSE","Currency Scoring Engine"],["CRL","Correlation Guard"]
 ];
 
-function Label({ n, children }) {
-  return <div className="section-label"><span>{n}</span><i />{children}</div>;
-}
-
-function Glass({ children, className = "" }) {
-  return <LiquidGlass className={className} displacementScale={18} blurAmount={0.12} saturation={125} aberrationIntensity={1.15} elasticity={0.12} cornerRadius={18} mode="standard">{children}</LiquidGlass>;
-}
-
-function Workspace() {
-  const [active, setActive] = useState("macro");
-  const view = lenses[active];
+function ResearchPanel() {
+  const [tab,setTab] = useState("Macro");
+  const active = lenses[tab];
   return (
-    <div className="workspace">
-      <div className="window-bar"><div className="window-dots"><i /><i /><i /></div><span className="mono">QUANTCORE / RESEARCH WORKSPACE</span><span className="concept"><b /> CONCEPT VIEW</span></div>
-      <div className="workspace-body">
-        <aside className="workspace-sidebar">
-          <div className="mini-brand"><img src={LOGO} alt="" /> QUANTCORE</div>
-          <span className="mono sidebar-label">RESEARCH ENGINES</span>
-          {["Macro Flash", "Currency Strength", "COT Positioning", "Market Structure", "Risk Framework"].map((name, i) => <div className={"side-item " + (i === (active === "macro" ? 0 : active === "strength" ? 1 : 3) ? "chosen" : "")} key={name}><i />{name}</div>)}
-          <span className="mono side-foot">WORKSPACE / 01</span>
-        </aside>
-        <div className="workspace-main">
-          <div className="workspace-title"><div><span className="mono overline">RESEARCH OVERVIEW</span><h3>Market intelligence</h3></div><span className="sample-label">Illustrative interface</span></div>
-          <div className="lens-tabs" role="tablist" aria-label="Research lenses">
-            {Object.entries(lenses).map(([key, item]) => <button key={key} className={active === key ? "active" : ""} onClick={() => setActive(key)} role="tab" aria-selected={active === key}>{item.label}</button>)}
-          </div>
-          <div className="lens-content">
-            <div className="lens-copy"><span className="mono mint">{view.code}</span><h4>{view.title}</h4><p>{view.copy}</p><ul>{view.items.map(x => <li key={x}><Check size={13} />{x}</li>)}</ul></div>
-            <div className="radar" aria-hidden="true"><i className="radar-ring r1" /><i className="radar-ring r2" /><i className="radar-ring r3" /><i className="radar-sweep" /><i className="radar-core"><Activity size={19} /></i><b className="rp rp1" /><b className="rp rp2" /><b className="rp rp3" /><span className="mono">ALIGNMENT MAP</span></div>
-          </div>
-          <div className="workspace-foot mono"><span>RESEARCH FRAMEWORK / NOT A TRADE SIGNAL</span><span>SAMPLE VISUALIZATION</span></div>
+    <div className="research-panel">
+      <div className="research-head">
+        <div className="research-brand"><img src={LOGO} alt="" /><span>QUANTCORE / RESEARCH</span></div>
+        <span className="concept-label"><i /> CONCEPT VIEW</span>
+      </div>
+      <div className="research-toolbar">
+        <span className="mono">RESEARCH LENS</span>
+        <div className="lens-tabs" role="tablist" aria-label="Research lens">
+          {Object.keys(lenses).map(name => <button key={name} className={tab===name?"active":""} onClick={()=>setTab(name)} role="tab" aria-selected={tab===name}>{name}</button>)}
         </div>
       </div>
-      <div className="workspace-disclaimer">Conceptual product preview. Values and visual elements are illustrative, not live market data.</div>
+      <div className="research-content">
+        <span className="mono research-code">{active.code}</span>
+        <h3>{active.title}</h3>
+        <p>{active.description}</p>
+        <div className="research-rows">
+          {active.rows.map((row,i)=><div className="research-row" key={row[0]}><span className="row-index mono">0{i+1}</span><strong>{row[0]}</strong><span className="row-status mono">{row[1]}</span></div>)}
+        </div>
+      </div>
+      <div className="research-foot mono"><span>ILLUSTRATIVE PRODUCT PREVIEW</span><span>NO LIVE DATA CONNECTED</span></div>
     </div>
   );
 }
 
+function ChapterCopy({index,onNext}) {
+  const item = chapters[index];
+  return (
+    <div className={"chapter-copy chapter-"+item.align} key={item.number}>
+      <div className="chapter-kicker mono"><span>{item.number}</span><i />{item.code}</div>
+      <h1>{item.title}<br /><em>{item.accent}</em></h1>
+      <p>{item.body}</p>
+      {index===5 ? (
+        <div className="final-actions">
+          <a className="button button-primary" href={SITE+"/auth/register"}>Enter QuantCore <ArrowUpRight size={15}/></a>
+          <a className="button button-outline" href={SITE+"/pricing"}>View membership <ArrowUpRight size={14}/></a>
+        </div>
+      ) : <button className="chapter-next" onClick={onNext}><span>{item.action}</span><ArrowDown size={15}/></button>}
+      <div className="chapter-readout mono"><span>{item.coordinates}</span><span>{item.metric}</span></div>
+    </div>
+  );
+}
+
+function SideNavigation({active,onSelect}) {
+  return (
+    <nav className="side-navigation" aria-label="Experience chapters">
+      {chapters.map((item,index)=><button key={item.number} className={active===index?"selected":""} onClick={()=>onSelect(index)} aria-label={"Go to chapter "+item.number+": "+item.code} title={item.code}><span>{item.number}</span><i/></button>)}
+    </nav>
+  );
+}
+
 function App() {
-  const root = useRef(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [faqOpen, setFaqOpen] = useState(0);
-  const [filter, setFilter] = useState("All");
-  const filters = ["All", "Macro", "Positioning", "Structure", "Market structure", "Research", "Risk"];
-  const shown = filter === "All" ? engines : engines.filter(item => item[3] === filter);
+  const trackRef = useRef(null);
+  const lenisRef = useRef(null);
+  const worldProgress = useRef(0);
+  const progressBarRef = useRef(null);
+  const [active,setActive] = useState(0);
+  const [menuOpen,setMenuOpen] = useState(false);
+  const reducedMotion = typeof window!=="undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let lenis;
-    let frame = 0;
-    if (!reduce) {
-      lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.82, touchMultiplier: 1.35 });
-      lenis.on("scroll", ScrollTrigger.update);
-      const tick = time => { lenis.raf(time); frame = requestAnimationFrame(tick); };
-      frame = requestAnimationFrame(tick);
-      gsap.ticker.lagSmoothing(0);
-    }
-    const ctx = gsap.context(() => {
-      if (!reduce) {
-        gsap.utils.toArray(".reveal").forEach(el => {
-          gsap.fromTo(el, { y: 24, opacity: 0 }, {
-            y: 0, opacity: 1, duration: 0.8, ease: "power3.out",
-            scrollTrigger: { trigger: el, start: "top 88%", once: true }
-          });
-        });
-        gsap.fromTo(".hero-copy > *", { y: 20, opacity: 0 }, {
-          y: 0, opacity: 1, duration: 0.85, stagger: 0.1, ease: "power3.out", delay: 0.14
-        });
-      }
-    }, root);
-    return () => {
-      cancelAnimationFrame(frame);
-      lenis?.destroy();
+  useEffect(()=>{
+    const lenis = reducedMotion ? null : new Lenis({duration:1.25,smoothWheel:true,wheelMultiplier:0.82,touchMultiplier:1.2});
+    lenisRef.current = lenis;
+    if(lenis) lenis.on("scroll",ScrollTrigger.update);
+    const tick = time => { if(lenis) lenis.raf(time*1000); };
+    if(lenis){gsap.ticker.add(tick);gsap.ticker.lagSmoothing(0);}
+    const ctx = gsap.context(()=>{
+      gsap.to(worldProgress,{current:1,ease:"none",scrollTrigger:{
+        trigger:trackRef.current,start:"top top",end:"bottom bottom",scrub:reducedMotion?false:0.85,
+        onUpdate:self=>{worldProgress.current=self.progress;if(progressBarRef.current)progressBarRef.current.style.transform="scaleX("+self.progress+")";}
+      }});
+      gsap.utils.toArray(".story-step").forEach((section,index)=>{
+        ScrollTrigger.create({trigger:section,start:"top 52%",end:"bottom 52%",onEnter:()=>setActive(index),onEnterBack:()=>setActive(index)});
+      });
+    },trackRef);
+    return ()=>{
       ctx.revert();
-      ScrollTrigger.getAll().forEach(t => t.kill());
+      if(lenis){gsap.ticker.remove(tick);lenis.destroy();}
+      lenisRef.current=null;
     };
-  }, []);
+  },[reducedMotion]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const goTo = index => {
+    const target=document.getElementById("chapter-"+index);
+    if(!target)return;
+    setMenuOpen(false);
+    if(lenisRef.current) lenisRef.current.scrollTo(target,{duration:1.25});
+    else target.scrollIntoView({behavior:reducedMotion?"auto":"smooth",block:"start"});
+  };
 
   return (
-    <div ref={root} className="site">
-      <div className="ambient ambient-left" /><div className="ambient ambient-right" />
-      <header className="header">
-        <a href="#top" className="brand"><img src={LOGO} alt="QuantCore" /><span>QUANTCORE</span></a>
-        <nav className={menuOpen ? "nav open" : "nav"} aria-label="Main navigation">
-          <a href="#platform" onClick={closeMenu}>Platform</a><a href="#engines" onClick={closeMenu}>Engines</a><a href="#process" onClick={closeMenu}>Methodology</a><a href="#tools" onClick={closeMenu}>Tools</a>
-          <a className="mobile-pricing" href={SITE + "/pricing"}>Pricing <ArrowUpRight size={14} /></a>
+    <div className="immersive-site">
+      <ImmersiveWorld scrollState={worldProgress}/>
+      <div className="world-grain"/><div className="world-vignette"/>
+      <header className="topbar">
+        <a className="brand" href="#chapter-0" onClick={e=>{e.preventDefault();goTo(0);}}><img src={LOGO} alt="QuantCore"/><span>QUANTCORE</span></a>
+        <div className="topbar-center mono"><i/> SPATIAL RESEARCH SYSTEM <span>/</span> VOL. 01</div>
+        <nav className={menuOpen?"topbar-nav open":"topbar-nav"} aria-label="Main navigation">
+          <button onClick={()=>goTo(1)}>Framework</button><button onClick={()=>goTo(4)}>Engines</button><button onClick={()=>goTo(5)}>Workspace</button>
+          <a href={SITE+"/pricing"}>Membership <ArrowUpRight size={12}/></a>
         </nav>
-        <div className="header-cta"><a className="login" href={SITE + "/auth/login"}>Log in</a><a className="button button-mini button-light" href={SITE + "/pricing"}>Explore membership <ArrowUpRight size={14} /></a></div>
-        <button className="menu-toggle" onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? "Close menu" : "Open menu"}>{menuOpen ? <X /> : <Menu />}</button>
+        <button className="mobile-menu" onClick={()=>setMenuOpen(v=>!v)} aria-label={menuOpen?"Close navigation":"Open navigation"}>{menuOpen?<X/>:<Menu/>}</button>
       </header>
 
-      <main id="top">
-        <section className="hero">
-          <div className="shader-backdrop" aria-hidden="true">
-            <ShaderGradientCanvas style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.34 }} pixelDensity={0.75} fov={48} lazyLoad>
-              <ShaderGradient animate="on" type="plane" uSpeed={0.12} uStrength={0.55} uDensity={1.1} uFrequency={1.4} color1="#09152A" color2="#17405B" color3="#101725" brightness={0.62} grain="on" grainBlending={0.16} />
-            </ShaderGradientCanvas>
-          </div>
-          <div className="hero-grid" />
-          <div className="hero-content">
-            <div className="hero-copy">
-              <div className="eyebrow mono"><i /> INSTITUTIONAL FX INTELLIGENCE <span>RESEARCH / 01</span></div>
-              <h1>Structure over<br /><em>noise.</em> Clarity by design.</h1>
-              <p className="hero-lead">A research infrastructure that brings macro context, currency strength, positioning and multi-timeframe structure into one disciplined view of the market.</p>
-              <div className="hero-buttons"><a className="button button-primary" href={SITE + "/pricing"}>Explore QuantCore <ArrowUpRight size={16} /></a><a className="text-link" href="#platform">Discover the framework <ArrowDown size={15} /></a></div>
-              <div className="hero-stats"><div><strong>15</strong><span>CORE ENGINES</span></div><i /><div><strong>4</strong><span>RESEARCH STAGES</span></div><i /><div><strong>1</strong><span>COHERENT FRAMEWORK</span></div></div>
-              <div className="hero-note mono"><b /> RESEARCH-LED / RISK-FIRST / EXECUTION REMAINS YOURS</div>
-            </div>
-            <div className="hero-visual">
-              <div className="visual-meta mono"><span>FIG. 01</span><span>MARKET STRUCTURE FIELD</span></div>
-              <div className="scene"><SignalField /></div>
-              <div className="visual-marker marker-top mono">01 / ALIGNMENT <span>MACRO → STRUCTURE</span></div>
-              <div className="visual-marker marker-bottom mono">QUANTCORE ENGINE SYSTEM <span>01—15</span></div>
-              <Glass className="float-card float-top"><span className="mono">RESEARCH FRAMEWORK</span><strong><i /> Multi-layer alignment</strong><small>CONCEPTUAL VISUALIZATION</small></Glass>
-              <Glass className="float-card float-bottom"><span className="mono">SYSTEM PRINCIPLE</span><strong>Context before conviction.</strong><small>NO AUTOMATED EXECUTION</small></Glass>
-            </div>
-          </div>
-          <div className="hero-bottom mono"><span>RESEARCH IS A PROCESS, NOT A PREDICTION.</span><a href="#platform">SCROLL TO EXPLORE <ArrowDown size={13} /></a></div>
-        </section>
-
-        <div className="ticker"><div className="ticker-track">{[0, 1].map(n => <div className="ticker-set" key={n}>{["EUR / USD", "GBP / USD", "USD / JPY", "AUD / USD", "USD / CHF", "EUR / GBP", "XAU / USD"].map(pair => <span key={pair + n}><i />{pair}</span>)}</div>)}</div></div>
-
-        <section className="section intro" id="platform">
-          <div className="intro-grid">
-            <div className="reveal"><Label n="01">THE PLATFORM</Label><span className="aside-note mono">RESEARCH, CONNECTED.</span></div>
-            <div className="intro-copy reveal"><span className="overline mono">A DIFFERENT WAY TO READ THE MARKET</span><h2>Markets are connected.<br /><em>Research should be too.</em></h2><p className="large-copy">Most trading workflows split macro, positioning, technical structure and risk across disconnected tools. QuantCore brings those layers into a single research framework, so every view starts with context.</p><a className="inline-link" href={SITE + "/features"}>Explore platform features <ArrowUpRight size={15} /></a></div>
-          </div>
-          <div className="capability-grid">
-            {[[Globe2, "Macro context", "Frame the environment before forming a directional view."], [BarChart3, "Relative strength", "Compare currencies and identify structural imbalance."], [Layers3, "Positioning & structure", "Bring institutional positioning and chart context together."], [ShieldCheck, "Risk-first planning", "Keep invalidation, correlation and capital preservation in view."]].map(([Icon, title, copy], i) => <article className="capability reveal" key={title}><div className="cap-icon"><Icon size={20} /></div><span className="mono">0{i + 1}</span><h3>{title}</h3><p>{copy}</p></article>)}
-          </div>
-        </section>
-
-        <section className="section workspace-section">
-          <div className="split-heading reveal"><div><Label n="02">INSIDE THE WORKSPACE</Label><h2>One framework.<br /><em>Multiple lenses.</em></h2></div><p>Move between research layers without losing the bigger picture. Each view adds context to the same decision process.</p></div>
-          <div className="reveal"><Workspace /></div>
-        </section>
-
-        <section className="section engines-section" id="engines">
-          <div className="split-heading reveal"><div><Label n="03">THE ENGINE LAYER</Label><h2>Specialized engines.<br /><em>Working in sync.</em></h2></div><p>Fifteen focused analytical engines form the research layer behind QuantCore. Each has a role. Together, they help keep context, structure and risk aligned.</p></div>
-          <div className="filters" role="group" aria-label="Filter engines">{filters.map(x => <button key={x} className={filter === x ? "active" : ""} onClick={() => setFilter(x)}>{x}</button>)}</div>
-          <div className="engine-grid">{shown.map(item => <article className="engine-card reveal" key={item[0]}><div className="engine-top"><span className="mono">{item[0]}</span><span className="mono">/{String(engines.indexOf(item) + 1).padStart(2, "0")}</span></div><div className="engine-icon"><Activity size={20} /></div><h3>{item[1]}</h3><p>{item[2]}</p><div className="engine-bottom"><span className="mono">{item[3]}</span><ArrowUpRight size={15} /></div></article>)}</div>
-          <div className="engine-foot mono"><span>ANALYTICAL FRAMEWORK / NOT A BLACK BOX</span><span>{String(shown.length).padStart(2, "0")} ENGINES SHOWN</span></div>
-        </section>
-
-        <section className="section process-section" id="process">
-          <div className="process-heading reveal"><Label n="04">THE INSTITUTIONAL PROCESS</Label><h2>From environment<br />to <em>execution plan.</em></h2><p>Four research stages. One consistent sequence. No promise of certainty, just a more structured way to think.</p></div>
-          <div className="process-grid">{[
-            ["01", "Macro regime assessment", "Classify the broader environment and understand the policy and risk backdrop.", "CONTEXT"],
-            ["02", "Strength & weakness", "Compare relative currency performance to identify where imbalance is developing.", "COMPARISON"],
-            ["03", "Positioning analysis", "Use COT positioning and structural context to understand crowding and potential inflection risk.", "POSITIONING"],
-            ["04", "Multi-timeframe alignment", "Let higher-timeframe context guide confirmation, refinement and risk planning.", "ALIGNMENT"]
-          ].map((step, i) => <article className="process-step reveal" key={step[0]}><div className="step-top"><span className="mono">{step[0]}</span><i /></div><span className="mono step-category">{step[3]}</span><h3>{step[1]}</h3><p>{step[2]}</p>{i < 3 && <b className="step-link" />}</article>)}</div>
-        </section>
-
-        <section className="section tools-section" id="tools">
-          <div className="split-heading reveal"><div><Label n="05">RISK & RESEARCH TOOLS</Label><h2>Make the risk<br /><em>visible first.</em></h2></div><p>Practical tools support a disciplined workflow, from sizing and exposure checks to broader market reference.</p></div>
-          <div className="tools-grid">{[
-            [Gauge, "Position size", "Frame exposure around a defined risk amount.", "/position-size-calculator"],
-            [Command, "Risk / reward", "Map a scenario before considering execution.", "/risk-reward-calculator"],
-            [Layers3, "Correlation matrix", "Review relationships across instruments.", "/correlation-matrix"],
-            [Activity, "Probability of ruin", "Explore how risk and repeated outcomes interact.", "/probability-of-ruin-calculator"],
-            [Globe2, "Economic calendar", "Keep scheduled macro events in context.", "/economic-calendar"],
-            [Sparkles, "Macro Flash", "Follow the platform's curated macro research.", "/macro-flash"]
-          ].map(([Icon, title, copy, path]) => <a className="tool-link reveal" href={SITE + path} key={title}><div className="tool-icon"><Icon size={19} /></div><div><h3>{title}</h3><p>{copy}</p></div><ArrowUpRight size={17} /></a>)}</div>
-        </section>
-
-        <section className="section principles-section">
-          <div className="principles-art reveal"><div className="orbit orbit-a" /><div className="orbit orbit-b" /><div className="orbit orbit-c" /><div className="orbit-core"><img src={LOGO} alt="" /></div><span className="mono orbit-note n1">CONTEXT</span><span className="mono orbit-note n2">STRUCTURE</span><span className="mono orbit-note n3">RISK</span></div>
-          <div className="principles-copy reveal"><Label n="06">THE QUANTCORE STANDARD</Label><h2>Discipline is built<br />into the <em>process.</em></h2><p>QuantCore is built around transparent research, structured planning and capital preservation. Outputs are there to inform your process, not replace your judgment.</p><div className="principle-list"><div><Check size={16} />Research before reaction</div><div><Check size={16} />Risk before reward</div><div><Check size={16} />Transparency over promises</div></div></div>
-        </section>
-
-        <section className="section faq-section">
-          <div className="faq-title reveal"><Label n="07">CLARITY FIRST</Label><h2>Questions,<br /><em>answered.</em></h2><p>Understand what QuantCore is, and what it is not.</p></div>
-          <div className="faq-list reveal">{faqs.map(([q, a], i) => <div className={"faq-item " + (faqOpen === i ? "open" : "")} key={q}><button onClick={() => setFaqOpen(faqOpen === i ? -1 : i)} aria-expanded={faqOpen === i}><span className="mono">0{i + 1}</span><strong>{q}</strong><ChevronDown size={18} /></button><div className="faq-answer"><p>{a}</p></div></div>)}</div>
-        </section>
-
-        <section className="final-cta">
-          <div className="cta-grid" />
-          <div className="cta-content reveal"><span className="mono">QUANTCORE / STRUCTURED INTELLIGENCE</span><h2>Make every layer<br />of research <em>count.</em></h2><p>Bring macro, positioning, structure and risk into one disciplined workflow.</p><div className="cta-buttons"><a className="button button-primary" href={SITE + "/pricing"}>Explore membership <ArrowUpRight size={16} /></a><a className="button button-ghost" href="https://discord.gg/E9FAS2GhtA">Join the community <ArrowUpRight size={15} /></a></div><small className="mono">INTELLIGENCE, NOT EXECUTION. YOU RETAIN CONTROL.</small></div>
-        </section>
-      </main>
-
-      <footer className="footer">
-        <div className="footer-main">
-          <div className="footer-brand"><a href="#top" className="brand"><img src={LOGO} alt="QuantCore" /><span>QUANTCORE</span></a><p>Institutional-grade FX intelligence. Built for structured research and disciplined decision-making.</p><a href="https://x.com/QuantCoreLive">Follow QuantCore <ArrowUpRight size={13} /></a></div>
-          <div className="footer-col"><span className="mono">PLATFORM</span><a href="#platform">Overview</a><a href="#engines">Research engines</a><a href="#process">Methodology</a><a href={SITE + "/features"}>Features</a></div>
-          <div className="footer-col"><span className="mono">TOOLS</span><a href={SITE + "/currencies"}>Currency rankings</a><a href={SITE + "/cot-reports"}>COT reports</a><a href={SITE + "/economic-calendar"}>Economic calendar</a><a href={SITE + "/correlation-matrix"}>Correlation matrix</a></div>
-          <div className="footer-col"><span className="mono">ACCESS</span><a href={SITE + "/pricing"}>Pricing</a><a href={SITE + "/auth/login"}>Member login</a><a href="https://discord.gg/E9FAS2GhtA">Community</a><a href={SITE + "/contact"}>Contact</a></div>
+      <div className="hud">
+        <div className="hud-coordinates mono"><span>QCORE / FIELD STUDY</span><span>LAT 00.000 / LONG 00.000</span></div>
+        <ChapterCopy index={active} onNext={()=>goTo(Math.min(active+1,5))}/>
+        {active===4 && <div className="engine-orbit-panel"><span className="mono">ENGINE CONSTELLATION / 15</span><div className="engine-chip-grid">{engines.map(item=><span key={item[0]} title={item[1]}>{item[0]}</span>)}</div></div>}
+        {active===5 && <div className="workspace-hud"><LiquidGlass className="glass-workspace" displacementScale={12} blurAmount={0.12} saturation={125} aberrationIntensity={1} elasticity={0.08} cornerRadius={16} mode="standard"><ResearchPanel/></LiquidGlass></div>}
+        <SideNavigation active={active} onSelect={goTo}/>
+        <div className="hud-bottom mono">
+          <span className="scroll-cue"><i/> SCROLL TO TRAVERSE</span>
+          <div className="progress-wrap"><span>00</span><div className="progress-track"><i ref={progressBarRef}/></div><span>06</span></div>
+          <span className="hud-index">{chapters[active].number} / 06</span>
         </div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} QUANTCORE. ALL RIGHTS RESERVED.</span><div><a href={SITE + "/privacy"}>PRIVACY</a><a href={SITE + "/terms"}>TERMS</a><a href={SITE + "/risk-disclaimer"}>RISK DISCLOSURE</a></div><a href="#top">BACK TO TOP ↑</a></div>
-        <p className="risk-disclosure">Risk disclosure: Trading foreign exchange and leveraged instruments involves significant risk and may not be suitable for all investors. QuantCore provides analytical research and educational material only. No trade execution or personalized financial advisory services are offered. Nothing on this website is a recommendation to buy or sell any financial instrument. Past performance does not guarantee future results.</p>
-      </footer>
+      </div>
+
+      <main className="story-track" ref={trackRef}>
+        {chapters.map((item,index)=><section className="story-step" id={"chapter-"+index} key={item.number} aria-label={item.code}><h2 className="sr-only">{item.title} {item.accent}</h2></section>)}
+      </main>
+      <div className="experience-footer mono"><span>QUANTCORE © {new Date().getFullYear()}</span><span>RESEARCH / STRUCTURE / DISCIPLINE</span><a href={SITE+"/risk-disclaimer"}>RISK DISCLOSURE <ArrowUpRight size={11}/></a></div>
     </div>
   );
 }

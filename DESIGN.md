@@ -1,81 +1,62 @@
-# QuantCore Website Design System
+# QuantCore Spatial Website Design Direction
 
-## Source and capture
+## Reference analysis
 
-Source: https://quantcore.live/  
-Capture date: 2026-12-06 (Asia/Karachi local date).  
-Method: public homepage content, branding extraction and asset links.
+Primary interaction reference: https://www.igloo.inc/
+Production case study: https://www.awwwards.com/igloo-inc-case-study/
 
-Observed identity:
-- Brand: QuantCore
-- Dark scheme
-- Heading family: Space Grotesk
-- Body family: Sora
-- Existing logo: https://quantcore.live/static/qc-logo-lite.svg
-- Existing favicon: https://quantcore.live/static/favicon-96x96.png
-- Extracted colors: background #080B12, primary/accent #818EC9, secondary #71A166, primary text #A1AFC3.
-- Existing visual language: dark market-intelligence interface, rounded technical surfaces, muted blue/green emphasis.
+The original reference is a continuous real-time 3D experience. Its camera journey is controlled by scrolling; the scene itself carries the story, with spatial exhibits, scene transitions inside WebGL, concise technical labels and a closing particle-based interaction. The Awwwards case study describes a three-section scroll experience, previs-led camera planning, custom WebGL scene transitions, differentiated 3D objects and an interactive particle system.
 
-## Proposed tokens
+This project adopts those high-level interaction principles, not the original brand, assets, models or source implementation.
 
-| Role | Value |
-|---|---|
-| Canvas | #080B12 |
-| Deep panel | #0A1019 |
-| Raised panel | #101725 |
-| Primary text | #E8EDF5 |
-| Secondary text | #8E9BAE |
-| Muted text | #5F6C7E |
-| Brand lavender | #818EC9 |
-| Lavender highlight | #A2B4F3 |
-| Sage accent | #71A166 |
-| Mint signal | #8AC9B4 |
-| Hairline | rgba(154,176,204,.15) |
+## QuantCore-owned visual concept
 
-## Typography
+The Signal Field: a quiet, dark spatial research environment made of mineral glass, illuminated data structures, topographic terrain and precise technical annotations.
 
-- Display: Space Grotesk, 400–700.
-- Body: Sora, 300–600.
-- Technical labels: DM Mono.
-- Display headlines use close tracking and deliberate line breaks.
-- Body copy remains short, readable and low contrast without becoming faint.
+- Dominant canvas: #080B12
+- Secondary terrain: #111923
+- Raised surfaces: #152131
+- Text: #E8EDF5
+- Quiet text: #99A6B9
+- Brand lavender: #818EC9
+- Sage / signal: #8AC9B4
+- Heading: Space Grotesk
+- Body: Sora
+- Technical annotation: DM Mono
 
-## Layout and composition
+## Spatial chapters
 
-- Desktop gutters: 5.7–8vw by section.
-- Two-column hero: editorial copy beside a procedural WebGL market-structure field.
-- Narrative sections use alternating dark tonal bands rather than nested cards.
-- Hairline rules create rhythm.
-- Engine cards use a restrained grid and functional filters.
-- Mobile collapses to one column and lowers 3D resolution.
+1. Signal Field: introduce the world and the research proposition.
+2. Macro Regime: a central refractive monolith, orbital rings and directional light.
+3. Relative Strength: an illuminated node lattice and connecting lines.
+4. Positioning & Structure: a cluster of unique refractive mineral forms.
+5. Engine Network: a radial constellation of fifteen analytical nodes.
+6. Workspace: particle monogram and a selectable research-lens interface.
 
-## Motion
+## Motion system
 
-- GSAP and ScrollTrigger reveal sections once on entry.
-- Lenis provides damped wheel scrolling.
-- Three.js field pulses slowly and responds to pointer movement with damping.
-- ShaderGradient supplies a low-opacity atmosphere.
-- Reduced-motion mode suppresses scroll choreography and CSS motion.
+- A single Catmull-Rom camera spline spans all chapters.
+- ScrollTrigger controls normalized scene progress; the 3D scene reads the value every frame.
+- Camera position and look targets are damped to avoid snapping.
+- The final particle object morphs from a cloud into an original QuantCore-inspired Q form.
+- HUD content changes at chapter boundaries; it does not rebuild the 3D world.
+- No autoplay sound.
+- Render pixel ratio is capped.
+- Reduced-motion mode disables smooth scrolling and CSS movement.
 
-## Content architecture
+## SaaS content
 
-1. Hero and access routes.
-2. Market-universe ticker (pair names only, not live quotes).
-3. Platform proposition.
-4. Interactive research-workspace concept (illustrative).
-5. Fifteen published QuantCore engines.
-6. Four-stage research process.
-7. Risk and research tool directory.
-8. Principles, FAQ, membership CTA and risk disclosure.
+- Platform and methodology navigation
+- Interactive research tabs
+- Fifteen-engine discovery
+- Pricing and account registration links to official QuantCore destinations
+- Clear statement that the prototype does not provide live data or trading execution
 
-## Data integrity
+## Performance guidance
 
-No live price feed or fabricated performance figures are displayed. Conceptual UI graphics are labelled illustrative. Product claims, engine names and destinations are taken from the public QuantCore website.
-
-## Accessibility
-
-- Mobile navigation has an explicit toggle and accessible label.
-- Research tabs use semantic buttons and tab roles.
-- FAQ items expose expanded state.
-- `prefers-reduced-motion` is respected.
-- Interactive controls remain available on touch layouts.
+- Prefer instancing, generated geometry and shader uniforms to per-frame object creation.
+- Keep particle count modest for integrated GPUs.
+- Avoid a second full-screen WebGL canvas.
+- Do not use uncapped device pixel ratio.
+- Load no heavy 3D assets on the critical path.
+- Test desktop and mobile, plus a WebGL-unavailable state before production release.

@@ -1,44 +1,34 @@
 # QuantCore Immersive Web
 
-A new flagship website concept for QuantCore, based on the public product positioning and visual identity at https://quantcore.live/.
+A WebGL-first, scroll-driven QuantCore website concept. The experience is built around one continuous 3D world rather than a conventional page with a decorative 3D hero.
 
-## Experience
+## Experience architecture
 
-- Cinematic WebGL hero built with React Three Fiber
-- ShaderGradient atmospheric field
-- Restrained Liquid Glass information surfaces
-- Scroll-led storytelling with GSAP ScrollTrigger and Lenis
-- Interactive research-workspace concept with three selectable lenses
-- Filterable 15-engine catalogue
-- Four-stage research workflow
-- Links to existing QuantCore tools, pricing and member access
-- Responsive layouts, accessible navigation and reduced-motion support
-- Explicit illustrative-data labels and a clear risk disclosure
+- One persistent React Three Fiber scene behind the entire story
+- GSAP ScrollTrigger drives a continuous camera path through six chapters
+- Lenis provides controlled smooth scrolling
+- Five original spatial exhibits: macro monolith, relative-strength lattice, positioning vault, engine constellation and a particle Q monogram
+- HUD typography and chapter navigation float above the scene
+- A functional research-workspace concept with selectable research lenses
+- Existing QuantCore pricing, login and tool destinations remain connected
+- WebGL fallback, capped render resolution and reduced-motion styling
 
-## Run locally
+## Run
 
-Requires Node.js 20+.
+Requires Node.js 20 or later.
 
-```bash
-npm install
-npm run dev
-```
+Install dependencies with npm install, then run npm run dev.
 
-Create a production bundle:
-
-```bash
-npm run build
-npm run preview
-```
+Create and preview a production build with npm run build and npm run preview.
 
 ## Product boundaries
 
-This is a front-end website and concept workspace, not a live trading terminal. It does not connect to a brokerage, execute trades, stream quotes, make recommendations, authenticate members or process payments. The workspace panel is illustrative. Links to login, pricing, public research tools and Discord point to official QuantCore properties.
+This is a new, original visual interpretation inspired by immersive WebGL storytelling. It does not reproduce Igloo's proprietary models, textures, identity, text, shaders or site source. QuantCore content and destinations are based on its public website.
+
+The workspace preview is illustrative. No live quote feed, user account, broker integration, trade execution or payment flow is implemented here. Visualized workspace rows are conceptual UI, not live financial information.
 
 ## Stack
 
-React 19, Vite, Three.js, React Three Fiber, ShaderGradient, Liquid Glass React, GSAP, ScrollTrigger, Lenis and Lucide.
+React 19, Vite, Three.js, React Three Fiber, GSAP, ScrollTrigger, Lenis, Liquid Glass React and Lucide.
 
-## Brand and quality workflow
-
-See [DESIGN.md](./DESIGN.md), [AGENTS.md](./AGENTS.md) and [ATTRIBUTIONS.md](./ATTRIBUTIONS.md).
+See DESIGN.md, AGENTS.md and ATTRIBUTIONS.md.
