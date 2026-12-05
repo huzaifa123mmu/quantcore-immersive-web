@@ -93,6 +93,7 @@ function App() {
   const trackRef = useRef(null);
   const lenisRef = useRef(null);
   const worldProgress = useRef(0);
+  const progressBarRef = useRef(null);
   const [active,setActive] = useState(0);
   const [menuOpen,setMenuOpen] = useState(false);
   const reducedMotion = typeof window!=="undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -106,7 +107,7 @@ function App() {
     const ctx = gsap.context(()=>{
       gsap.to(worldProgress,{current:1,ease:"none",scrollTrigger:{
         trigger:trackRef.current,start:"top top",end:"bottom bottom",scrub:reducedMotion?false:0.85,
-        onUpdate:self=>{worldProgress.current=self.progress;}
+        onUpdate:self=>{worldProgress.current=self.progress;if(progressBarRef.current)progressBarRef.current.style.transform="scaleX("+self.progress+")";}
       }});
       gsap.utils.toArray(".story-step").forEach((section,index)=>{
         ScrollTrigger.create({trigger:section,start:"top 52%",end:"bottom 52%",onEnter:()=>setActive(index),onEnterBack:()=>setActive(index)});
@@ -149,7 +150,7 @@ function App() {
         <SideNavigation active={active} onSelect={goTo}/>
         <div className="hud-bottom mono">
           <span className="scroll-cue"><i/> SCROLL TO TRAVERSE</span>
-          <div className="progress-wrap"><span>00</span><div className="progress-track"><i style={{transform:"scaleX("+worldProgress.current+")"}}/></div><span>06</span></div>
+          <div className="progress-wrap"><span>00</span><div className="progress-track"><i ref={progressBarRef}/></div><span>06</span></div>
           <span className="hud-index">{chapters[active].number} / 06</span>
         </div>
       </div>

@@ -1,34 +1,28 @@
-# Attributions and Repository Use
+# Attribution and Scope
 
-This is an original QuantCore redesign. No third-party website template or brand artwork has been copied.
+This is an original QuantCore visual interpretation. It borrows high-level interaction principles from immersive WebGL storytelling but does not copy the Igloo website's code, models, textures, branding, copy or custom assets.
 
-## Runtime dependencies
+## Runtime packages
 
-- [React Three Fiber](https://github.com/pmndrs/react-three-fiber) — MIT; declarative Three.js renderer.
-- [ShaderGradient](https://github.com/ruucm/shadergradient) — MIT; atmospheric shader layer.
-- [Liquid Glass React](https://github.com/rdev/liquid-glass-react) — MIT; restrained translucent interface surfaces.
-- [Three.js](https://threejs.org/) — MIT.
-- [GSAP](https://gsap.com/) — consult GSAP license and applicable terms.
-- [Lenis](https://github.com/darkroomengineering/lenis) — MIT.
-- [Lucide](https://lucide.dev/) — ISC.
+- React Three Fiber: https://github.com/pmndrs/react-three-fiber
+- Three.js: https://threejs.org/
+- GSAP: https://gsap.com/
+- Lenis: https://github.com/darkroomengineering/lenis
+- Liquid Glass React: https://github.com/rdev/liquid-glass-react
+- Lucide: https://lucide.dev/
 
 ## Design and engineering references
 
-- [3D Web Pack](https://github.com/skinnye/3d-web-pack) — architecture and workflow reference; no source files copied.
-- [Awwwards 3D](https://github.com/tsogjavklann/awwwards-3d) — lighting, post-processing, camera damping and experience-planning reference; no template files copied.
-- [Liquid Logo](https://github.com/collidingScopes/liquid-logo) — shader-craft reference; no source copied.
-- [Unslop](https://github.com/heydamir/unslop) — UI quality review reference.
-- [Design Extract](https://github.com/Manavarya09/design-extract) — design-system extraction reference.
-- [Awesome Design MD](https://github.com/VoltAgent/awesome-design-md) — design-system research reference.
-- [Hallmark](https://github.com/Nutlope/hallmark) — design quality and browser review reference.
-- [Impeccable](https://github.com/pbakaus/impeccable) — interface audit and craft reference.
-- [Diagram Design](https://github.com/cathrynlavery/diagram-design) — visual diagram and SVG composition reference.
-- [Open Design](https://github.com/nexu-io/open-design) — design exploration workflow reference.
+- Igloo Inc. Awwwards case study: https://www.awwwards.com/igloo-inc-case-study/
+- Awwwards 3D skill: https://github.com/tsogjavklann/awwwards-3d
+- 3D Web Pack: https://github.com/skinnye/3d-web-pack
+- Igloo reverse-engineering study: https://github.com/LAYTAT/igloo-reverse-engineering
 
-Only runtime dependencies are installed by npm. Reference repositories are not vendored into this project. Check upstream licenses before copying source code or assets into future work.
+These are references for camera choreography, shader iteration, scene planning, spatial UI and performance constraints. No third-party website source or reference assets are vendored.
 
-## Brand assets and content
+## Brand and content
 
-- QuantCore logo and favicon are loaded from the official QuantCore website.
-- Public product descriptions, engine names and tool destinations are based on https://quantcore.live/.
-- All conceptual interface graphics are generated in this project and labelled illustrative.
+- QuantCore logo and destinations are referenced from https://quantcore.live/.
+- Public QuantCore engine names and methodology descriptions are based on its public product information.
+- All 3D exhibits and particle forms in this project are generated in code.
+- All sample workspace rows are illustrative and are not live market data.

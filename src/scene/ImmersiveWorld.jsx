@@ -166,7 +166,7 @@ function ParticleMonogram({progress}) {
   useFrame(state=>{
     if(material.current){material.current.uniforms.uTime.value=state.clock.elapsedTime;material.current.uniforms.uMorph.value=THREE.MathUtils.smoothstep(progress.current,0.76,0.965);}
   });
-  return <group position={[0,2.25,-111]}><points><bufferGeometry><bufferAttribute attach="attributes-position" args={[data.start,3]}/><bufferAttribute attach="attributes-aTarget" args={[data.target,3]}/></bufferGeometry><shaderMaterial ref={material} vertexShader={particleVertex} fragmentShader={particleFragment} transparent depthWrite={false} blending={THREE.AdditiveBlending} uniforms={{uTime:{value:0},uMorph:{value:0}}}/></points><pointLight color="#8ac9b4" intensity={4} distance={12}/></group>;
+  return <group position={[0,2.25,-111]}><points frustumCulled={false}><bufferGeometry><bufferAttribute attach="attributes-position" args={[data.start,3]}/><bufferAttribute attach="attributes-aTarget" args={[data.target,3]}/></bufferGeometry><shaderMaterial ref={material} vertexShader={particleVertex} fragmentShader={particleFragment} transparent depthWrite={false} blending={THREE.AdditiveBlending} uniforms={{uTime:{value:0},uMorph:{value:0}}}/></points><pointLight color="#8ac9b4" intensity={4} distance={12}/></group>;
 }
 
 function CameraJourney({progress}) {

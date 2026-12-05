@@ -1,56 +1,55 @@
-# Website Engineering Protocol
+# Spatial Website Engineering Rules
 
-This project combines high-end 3D production and design review practices. Treat these as project standards, not instructions to copy source files from unrelated repositories.
+## Principle
 
-## Art direction
-- Start from the product's real purpose and actual public claims.
-- Give each section one visual idea and one motion idea.
-- Use composition, lighting, typography and meaningful interaction before decorative effects.
-- Avoid generic SaaS patterns: purple gradients everywhere, glowy cards, arbitrary floating icons and repetitive bento grids.
-- Keep a deliberate palette and consistent type system.
+The scene is the page. Do not add a separate generic landing page behind a decorative WebGL hero. The camera, objects, spatial transitions and short HUD copy should carry the narrative.
 
-## 3D production
-- Use React Three Fiber for declarative scene construction.
-- Use ACES filmic tone mapping and sRGB output.
-- Cap device pixel ratio and avoid unnecessary full-screen WebGL layers.
-- Animate with delta time or absolute elapsed time, never frame counts.
-- Smooth pointer and camera response with damping.
-- Avoid unnecessary raycasting and per-frame allocations.
-- Respect reduced motion and provide informative non-WebGL content.
+## Production sequence
 
-## Motion
-- Lenis owns smooth scrolling; GSAP ScrollTrigger observes it.
-- Keep animation slow, purposeful and reversible where possible.
-- Motion must never interfere with navigation, copy or CTA access.
-- Clean up animation frames, listeners and triggers on unmount.
+1. Map each story beat to a camera waypoint and one spatial exhibit.
+2. Build a previs using low-cost geometry.
+3. Confirm framing, scroll duration and transitions.
+4. Refine materials and lighting.
+5. Integrate concise typography and accessible HTML controls.
+6. Test responsive and reduced-motion experiences.
+7. Optimize render resolution and geometry after visual review.
 
-## Design review gates
-Inspired by Impeccable, Unslop and Hallmark:
-- Audit desktop and mobile widths.
-- Remove generic visual tropes and redundant labels.
-- Check hierarchy, line length, spacing rhythm and contrast.
-- Ensure every interactive element does what its label promises.
-- Verify visible focus and reduced-motion behavior.
-- Never invent product claims, unsupported metrics or fake live data.
+## Interaction and motion
 
-## Reference repositories
-- 3D Web Pack: architecture, R3F, shader, choreography, optimization and asset pipeline.
-- Awwwards 3D: environment lighting, tone mapping, post-processing, damping, camera storytelling and performance constraints.
-- React Three Fiber: declarative scene construction.
-- ShaderGradient: atmospheric animated shader canvas.
-- Liquid Glass React: restrained glass surfaces.
-- Liquid Logo: shader craft reference for liquid-metal identity treatments.
-- Design Extract and Awesome Design MD: brand-system extraction and design research.
-- Impeccable, Unslop and Hallmark: anti-generic UI audits and quality gates.
-- Diagram Design: branded SVG and diagram composition.
-- Open Design: design exploration workflow.
+- Scroll changes a normalized scene progress value.
+- A camera spline maps progress to camera position.
+- Look-at targets use their own spline.
+- Camera movement is damped, not snapped.
+- Lenis is the only smooth-scroll engine; ScrollTrigger observes its updates.
+- Keep scene objects stable. Do not recreate geometry in useFrame.
+- Animate with delta time or time uniforms, not frame counts.
+- Audio must be opt-in and default muted.
 
-## QA before declaring a build finished
-- `npm run build` passes.
-- Browser console has no uncaught errors.
-- Verify a non-WebGL fallback and mobile layout.
-- Main nav, mobile nav, lens tabs, engine filters, external links and FAQ work.
-- No horizontal overflow at 390px.
-- Test desktop and mobile viewports.
-- Verify reduced-motion mode.
-- Confirm every data panel states whether its content is illustrative or live.
+## Visual standards
+
+- One dominant visual metaphor per experience.
+- Use restrained color and one material family with meaningful variations.
+- Never use default purple neon gradients as a substitute for art direction.
+- Use atmosphere and light to guide depth.
+- Use text labels as instrument annotations, not decorative filler.
+- Make every exhibit visually distinct.
+- Do not use invented data or performance claims.
+
+## Accessibility and fallback
+
+- Navigation remains HTML, keyboard accessible and touch operable.
+- Provide WebGL fallback text and accessible chapter headings.
+- Support prefers-reduced-motion.
+- Never place required content only inside the canvas.
+- Keep CTA links outside the WebGL layer.
+
+## Acceptance checklist
+
+- npm run build succeeds.
+- No console errors.
+- Camera moves continuously across all chapter spans.
+- All six navigation markers jump to the intended chapter.
+- Research tabs respond.
+- No horizontal overflow on narrow devices.
+- Reduced-motion mode remains navigable.
+- No auto-playing audio or fabricated live market data.
